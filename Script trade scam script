@@ -1,0 +1,122 @@
+-- Nexo Avatar Lookup + Kick Buttons
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NexoAvatarGUI"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(220, 220)
+main.Position = UDim2.new(0.5, -110, 0.3, -110)
+main.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+-- Top bar
+local topbar = Instance.new("Frame")
+topbar.Size = UDim2.new(1, 0, 0, 30)
+topbar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+topbar.BorderSizePixel = 0
+topbar.Parent = main
+Instance.new("UICorner", topbar).CornerRadius = UDim.new(0, 10)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 1, 0)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.Text = "Nexo script"
+title.TextSize = 14
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Parent = topbar
+
+-- Username box
+local usernameBox = Instance.new("TextBox")
+usernameBox.Size = UDim2.new(1, -14, 0, 25)
+usernameBox.Position = UDim2.new(0, 7, 0, 40)
+usernameBox.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+usernameBox.PlaceholderText = "Username..."
+usernameBox.Text = ""
+usernameBox.Font = Enum.Font.Gotham
+usernameBox.TextSize = 12
+usernameBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+usernameBox.Parent = main
+Instance.new("UICorner", usernameBox).CornerRadius = UDim.new(0, 6)
+
+-- Avatar image
+local avatar = Instance.new("ImageLabel")
+avatar.Size = UDim2.fromOffset(120, 120)
+avatar.Position = UDim2.new(0.5, -60, 0, 75)
+avatar.BackgroundColor3 = Color3.fromRGB(36, 36, 36)
+avatar.BorderSizePixel = 0
+avatar.Parent = main
+Instance.new("UICorner", avatar).CornerRadius = UDim.new(0, 10)
+
+-- Kick function
+local function kickMe()
+    LocalPlayer:Kick("Subscribe to the channel, join https://discord.gg/BuS7pKpFMf")
+end
+
+-- Left button (Freeze Trade)
+local freezeBtn = Instance.new("TextButton")
+freezeBtn.Size = UDim2.new(0, 80, 0, 25)
+freezeBtn.Position = UDim2.new(0, 5, 0, 200)
+freezeBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+freezeBtn.Text = "Freeze Trade"
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.TextSize = 12
+freezeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+freezeBtn.Parent = main
+Instance.new("UICorner", freezeBtn).CornerRadius = UDim.new(0, 6)
+
+freezeBtn.MouseButton1Click:Connect(kickMe)
+
+-- Right button (Force Accept)
+local acceptBtn = Instance.new("TextButton")
+acceptBtn.Size = UDim2.new(0, 80, 0, 25)
+acceptBtn.Position = UDim2.new(1, -85, 0, 200)
+acceptBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+acceptBtn.Text = "Force Accept"
+acceptBtn.Font = Enum.Font.GothamBold
+acceptBtn.TextSize = 12
+acceptBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+acceptBtn.Parent = main
+Instance.new("UICorner", acceptBtn).CornerRadius = UDim.new(0, 6)
+
+acceptBtn.MouseButton1Click:Connect(kickMe)
+
+-- Avatar loading logic
+local function showAvatar(username)
+    username = username:gsub("^%s*(.-)%s*$", "%1")
+    if username == "" then
+        avatar.Image = ""
+        return
+    end
+
+    local ok, userId = pcall(function()
+        return Players:GetUserIdFromNameAsync(username)
+    end)
+    if not ok then
+        avatar.Image = ""
+        return
+    end
+
+    local okThumb, thumb = pcall(function()
+        return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+    end)
+    if okThumb then
+        avatar.Image = thumb
+    end
+end
+
+usernameBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        showAvatar(usernameBox.Text)
+    end
+end)
